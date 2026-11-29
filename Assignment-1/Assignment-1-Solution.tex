@@ -11,10 +11,9 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,patterns}
+\usetikzlibrary{arrows.meta,positioning}
 
 \definecolor{navy}{HTML}{1B365D}
-\definecolor{accent}{HTML}{2B6CB0}
 \definecolor{softblue}{HTML}{EBF4FF}
 \titleformat{\section}{\large\bfseries\color{navy}}{}{0em}{}[\titlerule]
 \titleformat{\subsection}{\normalsize\bfseries\color{navy}}{}{0em}{}
@@ -22,56 +21,52 @@
 \setlength{\headheight}{14pt}
 \pagestyle{fancy}
 \fancyhf{}
-\rhead{UCS751: Simulation \& Modelling — Assignment 1}
+\rhead{UCS751: Simulation \& Modelling - Assignment 1}
 \lhead{Sujal Mallick (102303266)}
 \cfoot{\thepage}
 
+% Double border on every page
+\AddToHook{shipout/background}{%
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[navy, line width=1.6pt]
+            ([xshift=0.9cm, yshift=-0.9cm]current page.north west)
+            rectangle
+            ([xshift=-0.9cm, yshift=0.9cm]current page.south east);
+        \draw[navy, line width=0.5pt]
+            ([xshift=1.05cm, yshift=-1.05cm]current page.north west)
+            rectangle
+            ([xshift=-1.05cm, yshift=1.05cm]current page.south east);
+    \end{tikzpicture}%
+}
+
 \begin{document}
 
-% ==================== FRONT PAGE (from REPORT_LAB6_102303266.docx) ====================
+% ==================== FRONT PAGE ====================
 \begin{titlepage}
-    \begin{tikzpicture}[remember picture, overlay]
-        \draw[navy, line width=1.8pt]
-            ([xshift=1.1cm, yshift=-1.1cm]current page.north west)
-            rectangle
-            ([xshift=-1.1cm, yshift=1.1cm]current page.south east);
-        \draw[navy, line width=0.6pt]
-            ([xshift=1.25cm, yshift=-1.25cm]current page.north west)
-            rectangle
-            ([xshift=-1.25cm, yshift=1.25cm]current page.south east);
-    \end{tikzpicture}
-    \centering
-    \vspace*{1.4cm}
-    {\Huge \textbf{\color{navy} UCS751}} \\[0.4cm]
-    {\LARGE \textbf{\color{navy} SIMULATION \& MODELLING}} \\[1.5cm]
+    \begin{center}
+        \vspace*{1.6cm}
+        {\Huge \textbf{\color{navy} UCS751}} \\[0.4cm]
+        {\LARGE \textbf{\color{navy} SIMULATION \& MODELLING}} \\[1.5cm]
 
-    \includegraphics[width=0.36\textwidth]{logo.jpg} \\[1.8cm]
+        \includegraphics[width=0.36\textwidth]{logo.jpg} \\[1.8cm]
 
-    {\LARGE \textbf{\color{navy} ASSIGNMENT 1}} \\[2.2cm]
+        {\LARGE \textbf{\color{navy} ASSIGNMENT 1}} \\[2.2cm]
 
-    {\large
-        \textbf{Submitted by:} Sujal Mallick (102303266) \\[0.3cm]
-        B.E Computer Engineering (3rd Year) \\[0.7cm]
-        \textbf{Submitted to:} Prashant Singh Rana
-    }
-
+        {\large
+            \textbf{Submitted by:} Sujal Mallick (102303266) \\[0.35cm]
+            B.E Computer Engineering (3rd Year) \\[0.7cm]
+            \textbf{Submitted to:} Prashant Singh Rana
+        }
+    \end{center}
     \vfill
 \end{titlepage}
 \setcounter{page}{1}
 
-% ==================== QUESTION 1 ====================
-\section*{Question 1: Discrete-Event Simulation of a Single-Server Queuing System}
+% ==================== Q1 ====================
+\section*{Q1. Single-Server FIFO Queue}
 
-\subsection*{(a) Hand-Simulation Table (FIFO, Single Server)}
-Given that Customer 1 arrives at $t = 0$:
-\begin{itemize}[noitemsep,topsep=2pt]
-    \item $\text{Arrival Time}_i = \text{Arrival Time}_{i-1} + \text{IAT}_i$ (with $\text{Arrival Time}_1 = 0$)
-    \item $\text{Service Start Time}_i = \max(\text{Arrival Time}_i,\, \text{Service End Time}_{i-1})$
-    \item $\text{Service End Time}_i = \text{Service Start Time}_i + \text{Service Time}_i$
-    \item $\text{Waiting Time in Queue}_i = \text{Service Start Time}_i - \text{Arrival Time}_i$
-    \item $\text{Time in System}_i = \text{Service End Time}_i - \text{Arrival Time}_i$
-    \item $\text{Server Idle Time}_i = \max(0,\, \text{Arrival Time}_i - \text{Service End Time}_{i-1})$
-\end{itemize}
+\subsection*{(a) Hand-Simulation Table}
+Customer 1 arrives at $t = 0$. For each customer $i$, I calculate arrival time as $\text{Arrival}_{i-1} + \text{IAT}_i$, service start as $\max(\text{Arrival}_i, \text{End}_{i-1})$, and service end as $\text{Start}_i + \text{Service}_i$. Waiting time is $\text{Start}_i - \text{Arrival}_i$, time in system is $\text{End}_i - \text{Arrival}_i$, and idle time is $\max(0, \text{Arrival}_i - \text{End}_{i-1})$.
 
 \begin{center}
 \small
@@ -94,65 +89,30 @@ Given that Customer 1 arrives at $t = 0$:
 \end{tabular}
 \end{center}
 
-\begin{center}
-\begin{tikzpicture}[xscale=0.40, yscale=0.65]
-    % Gantt chart: Server Busy Timeline
-    \node[anchor=east, font=\small\bfseries] at (-0.3, 0.5) {Server};
-    \draw[->] (0,0) -- (31.5,0) node[right, font=\footnotesize] {$t$ (min)};
-    \foreach \x in {0,3,4,5,9,10,11,12,14,15,20,21,23,27,30} {
-        \draw (\x,0) -- (\x,-0.15) node[below, font=\tiny] {\x};
-    }
-    % Customer blocks
-    \filldraw[fill=softblue, draw=navy, thick] (0,0.1) rectangle (4,0.9) node[midway, font=\footnotesize\bfseries] {$C_1$};
-    \filldraw[fill=blue!18, draw=navy, thick] (4,0.1) rectangle (9,0.9) node[midway, font=\footnotesize\bfseries] {$C_2$};
-    \filldraw[fill=softblue, draw=navy, thick] (9,0.1) rectangle (12,0.9) node[midway, font=\footnotesize\bfseries] {$C_3$};
-    \filldraw[fill=blue!18, draw=navy, thick] (12,0.1) rectangle (14,0.9) node[midway, font=\footnotesize\bfseries] {$C_4$};
-    \filldraw[fill=softblue, draw=navy, thick] (14,0.1) rectangle (20,0.9) node[midway, font=\footnotesize\bfseries] {$C_5$};
-    \filldraw[fill=blue!18, draw=navy, thick] (20,0.1) rectangle (23,0.9) node[midway, font=\footnotesize\bfseries] {$C_6$};
-    \filldraw[fill=softblue, draw=navy, thick] (23,0.1) rectangle (27,0.9) node[midway, font=\footnotesize\bfseries] {$C_7$};
-    \filldraw[fill=blue!18, draw=navy, thick] (27,0.1) rectangle (30,0.9) node[midway, font=\footnotesize\bfseries] {$C_8$};
-    % Arrival arrows
-    \foreach \a/\lbl in {0/C1, 3/C2, 5/C3, 10/C4, 11/C5, 15/C6, 21/C7, 23/C8} {
-        \draw[-{Stealth[length=2mm]}, red!75!black] (\a, 1.55) -- (\a, 0.95);
-    }
-    \node[red!75!black, font=\tiny, anchor=west] at (0, 1.75) {Arrivals ($t = 0,3,5,10,11,15,21,23$)};
-\end{tikzpicture}
-\end{center}
-
 \subsection*{(b) Performance Metrics}
-\begin{enumerate}[noitemsep,topsep=2pt]
-    \item \textbf{Average Waiting Time in Queue ($W_q$):}
-    \[
-        W_q = \frac{0 + 1 + 4 + 2 + 3 + 5 + 2 + 4}{8} = \frac{21}{8} = \mathbf{2.625\text{ minutes}}
-    \]
-    \item \textbf{Probability an Arriving Customer Has to Wait ($P(\text{Wait})$):} Customers 2--8 wait (7 out of 8):
-    \[
-        P(\text{Wait}) = \frac{7}{8} = \mathbf{0.875} \text{ (or } 87.5\%)
-    \]
-    \item \textbf{Average Time Spent in System ($W$):}
-    \[
-        W = \frac{4 + 6 + 7 + 4 + 9 + 8 + 6 + 7}{8} = \frac{51}{8} = \mathbf{6.375\text{ minutes}}
-    \]
-    \item \textbf{Server Utilisation ($\rho$):}
-    \[
-        \rho = \frac{\text{Total Busy Time}}{\text{Total Simulation Time}} = \frac{30}{30} = \mathbf{1.00} \text{ (or } 100\%)
-    \]
-\end{enumerate}
+Here we first find the averages directly from the table totals for the 8 customers:
+\begin{itemize}[noitemsep,topsep=2pt]
+    \item \textbf{Average waiting time in queue:} $W_q = \frac{21}{8} = \mathbf{2.625\text{ minutes}}$.
+    \item \textbf{Probability an arriving customer waits:} Customers 2 through 8 all wait, so $P(\text{Wait}) = \frac{7}{8} = \mathbf{0.875}$ ($87.5\%$).
+    \item \textbf{Average time in system:} $W = \frac{51}{8} = \mathbf{6.375\text{ minutes}}$.
+    \item \textbf{Server utilisation:} Total busy time is 30 min out of 30 min, so $\rho = \frac{30}{30} = \mathbf{1.00}$ ($100\%$). The teller never goes idle in this window.
+\end{itemize}
 
 \subsection*{(c) Why Mean Queue Length Must Be Time-Weighted}
-In a discrete-event simulator, queue length $L_q(t)$ is a piecewise-constant step function over continuous time that changes only at discrete event epochs. A simple event average $\frac{1}{K}\sum_{k=1}^K L_q(t_k)$ weights every event equally regardless of how long each queue state persisted, over-representing brief bursts. The time-weighted average $\bar{L}_q = \frac{1}{T}\int_0^T L_q(t)\,dt = \frac{1}{T}\sum_k L_q(t_k)\Delta t_k$ weights each queue length by its duration $\Delta t_k$, matching the physical expectation at a random point in time and preserving Little's Law ($\bar{L}_q = \lambda W_q$).
+Queue length $L_q(t)$ stays constant between events and only jumps at arrivals or service starts. A simple event average $\frac{1}{K}\sum_{k=1}^K L_q(t_k)$ treats every jump equally, even if one queue size lasted 20 minutes and another lasted 1 minute. Using the time-weighted area $\bar{L}_q = \frac{1}{T}\int_0^T L_q(t)\,dt = \frac{1}{T}\sum_k L_q(t_k)\Delta t_k$ weights each length by how long it actually lasted, which matches the true expected queue size and satisfies Little's Law ($\bar{L}_q = \lambda W_q$).
 
-\section*{Question 2: Linear Congruential Generators (LCG) and Statistical Testing}
+% ==================== Q2 ====================
+\section*{Q2. LCG and Statistical Testing}
 Given $X_{n+1} = (9 X_n + 5) \bmod 16$ with $a = 9$, $c = 5$, $m = 16$, and $X_0 = 3$.
 
-\subsection*{(a) Hull--Dobell Theorem Verification}
-An LCG achieves a full period of $m$ if and only if all three conditions hold:
+\subsection*{(a) Hull--Dobell Theorem Check}
+Now we check all three Hull--Dobell conditions for full period $m = 16$:
 \begin{enumerate}[noitemsep,topsep=2pt]
-    \item $\gcd(c, m) = \gcd(5, 16) = 1$: $c$ and $m$ are coprime. \textbf{(Satisfied)}
-    \item $a - 1 = 8$ is divisible by every prime factor of $m = 16 = 2^4$: the only prime factor is $2$, and $2 \mid 8$. \textbf{(Satisfied)}
-    \item Since $4 \mid 16$, we require $4 \mid (a - 1)$: indeed $4 \mid 8$. \textbf{(Satisfied)}
+    \item $\gcd(c, m) = \gcd(5, 16) = 1$, so $c$ and $m$ are coprime. (Holds)
+    \item The only prime factor of $m = 16 = 2^4$ is $2$. Since $a - 1 = 8$ and $2 \mid 8$, this holds.
+    \item Because $4 \mid 16$, we also need $4 \mid (a - 1)$. Here $4 \mid 8$, so this holds too.
 \end{enumerate}
-All three conditions hold, so the generator achieves the \textbf{full period of $m = 16$}.
+Since all three conditions pass, the generator has a \textbf{full period of $m = 16$}.
 
 \subsection*{(b) First 8 Uniform Random Numbers}
 Using $R(n) = X(n)/16$:
@@ -168,10 +128,8 @@ $R(n)$ & \textbf{0.0000} & \textbf{0.3125} & \textbf{0.1250} & \textbf{0.4375} &
 \end{tabular}
 \end{center}
 
-\subsection*{(c) Kolmogorov--Smirnov (KS) Uniformity Test ($\alpha = 0.05$, $N = 5$)}
-\textbf{Hypotheses:} $H_0$: $R(1),\dots,R(5) \sim \text{Uniform}(0,1)$; \quad $H_1$: Not $\text{Uniform}(0,1)$.
-
-Sorted sample: $R_{(1)} = 0.0000,\; R_{(2)} = 0.1250,\; R_{(3)} = 0.2500,\; R_{(4)} = 0.3125,\; R_{(5)} = 0.4375$.
+\subsection*{(c) Kolmogorov--Smirnov Test ($\alpha = 0.05$, $N = 5$)}
+Null hypothesis $H_0$: $R(1),\dots,R(5) \sim \text{Uniform}(0,1)$. Alternative $H_1$: not uniform. Sorting the first 5 values gives $0.0000, 0.1250, 0.2500, 0.3125, 0.4375$.
 
 \begin{center}
 \small
@@ -187,37 +145,17 @@ $i$ & $R_{(i)}$ & $i/N$ & $(i-1)/N$ & $D_i^+ = \frac{i}{N} - R_{(i)}$ & $D_i^- =
 \bottomrule
 \end{tabular}
 \end{center}
+From the table, $D = \max(D^+, D^-) = \mathbf{0.5625}$. Comparing against the critical value $D(0.05, 5) = 0.565$, we see $0.5625 < 0.565$, so we \textbf{fail to reject $H_0$} at $\alpha = 0.05$.
 
-\begin{center}
-\begin{tikzpicture}[xscale=5.5, yscale=3.2]
-    \draw[->] (0,0) -- (1.08,0) node[right, font=\footnotesize] {$x$};
-    \draw[->] (0,0) -- (0,1.12) node[above, font=\footnotesize] {CDF};
-    \foreach \v in {0, 0.2, 0.4, 0.6, 0.8, 1.0} {
-        \draw (\v,0) -- (\v,-0.025) node[below, font=\tiny] {\v};
-        \draw (0,\v) -- (-0.015,\v) node[left, font=\tiny] {\v};
-    }
-    % Theoretical Uniform CDF
-    \draw[navy, thick, dashed] (0,0) -- (1,1) node[pos=0.82, below right, font=\footnotesize] {$F(x)=x$};
-    % Empirical CDF S_5(x)
-    \draw[accent, very thick] (0,0) -- (0,0.2) -- (0.125,0.2) -- (0.125,0.4) -- (0.25,0.4) -- (0.25,0.6) -- (0.3125,0.6) -- (0.3125,0.8) -- (0.4375,0.8) -- (0.4375,1.0) -- (1.0,1.0);
-    \node[accent, font=\footnotesize, anchor=south east] at (0.98, 1.01) {$S_5(x)$};
-    % Max deviation D+ = 0.5625 at x = 0.4375
-    \draw[<->, red!80!black, thick] (0.4375, 0.4375) -- (0.4375, 1.0);
-    \node[red!80!black, font=\tiny, anchor=west] at (0.45, 0.68) {$D^+ = 0.5625$};
-\end{tikzpicture}
-\end{center}
+\subsection*{(d) Why 1D Tests Miss Multi-Dimensional Failure (RANDU)}
+Chi-Square and KS tests only check whether single numbers look uniform on $[0,1]$, not whether consecutive tuples $(R_n, R_{n+1}, R_{n+2})$ fill 3D space. A classic example is IBM's RANDU ($X_{n+1} = 65539 X_n \bmod 2^{31}$), which passes 1D tests but satisfies $X_{n+2} - 6X_{n+1} + 9X_n \equiv 0 \pmod{2^{31}}$. Because of that relation, all 3D points land on just \textbf{15 parallel planes} in $[0,1]^3$, ruining multi-dimensional simulations.
 
-Test statistic $D = \max(D^+, D^-) = \mathbf{0.5625}$. Critical value $D(0.05, 5) = 0.565$.
-\textbf{Conclusion:} Since $D = 0.5625 < 0.565$, we \textbf{fail to reject $H_0$} at $\alpha = 0.05$.
-
-\subsection*{(d) Failure of 1D-Uniform Generators in Multi-Dimensional Simulations (IBM's RANDU)}
-One-dimensional tests (Chi-Square, KS) only check marginal uniformity of single values $R_i$, ignoring serial correlation and joint lattice structure across consecutive $k$-tuples $(R_i, \dots, R_{i+k-1})$. IBM's RANDU ($X_{n+1} = 65539 X_n \bmod 2^{31}$) passes 1D uniformity tests, yet consecutive triplets satisfy $X_{n+2} - 6X_{n+1} + 9X_n \equiv 0 \pmod{2^{31}}$. Consequently, all 3D points $(R_n, R_{n+1}, R_{n+2})$ lie on just \textbf{15 parallel 2D hyperplanes} in $[0,1]^3$, causing catastrophic bias in multi-dimensional Monte Carlo simulations.
-
-\section*{Question 3: Non-Uniform Random Variate Generation}
+% ==================== Q3 ====================
+\section*{Q3. Non-Uniform Random Variate Generation}
 Given stream: $U = \{0.20, 0.75, 0.40, 0.85, 0.15\}$.
 
 \subsection*{(a) Inverse Transform Method (Exponential, Mean = 5 min, $\lambda = 0.2\text{ min}^{-1}$)}
-Setting $F(x) = 1 - e^{-\lambda x} = U \implies X = -\frac{1}{\lambda}\ln(1 - U) = -5\ln(1 - U)$:
+Setting $F(x) = 1 - e^{-\lambda x} = U$ gives $X = -\frac{1}{\lambda}\ln(1 - U) = -5\ln(1 - U)$. Substituting the first three uniforms:
 \begin{itemize}[noitemsep,topsep=2pt]
     \item $U(1) = 0.20 \implies X_1 = -5\ln(0.80) \approx \mathbf{1.1157\text{ min}}$
     \item $U(2) = 0.75 \implies X_2 = -5\ln(0.25) \approx \mathbf{6.9315\text{ min}}$
@@ -225,24 +163,19 @@ Setting $F(x) = 1 - e^{-\lambda x} = U \implies X = -\frac{1}{\lambda}\ln(1 - U)
 \end{itemize}
 
 \subsection*{(b) Composition Method}
-Mixture $F(x) = 0.65\,F_1(x) + 0.35\,F_2(x)$, where $F_1 = \text{Uniform}[2,6]$ and $F_2 = \text{Exp}(\text{mean}=10)$.
-Using $(U(4), U(5)) = (0.85, 0.15)$: since $U(4) = 0.85 > 0.65$, select $F_2$ (complex issue). Using $U(5) = 0.15$:
+The mixture CDF is $F(x) = 0.65\,F_1(x) + 0.35\,F_2(x)$, where $F_1$ is $\text{Uniform}[2,6]$ and $F_2$ is $\text{Exp}(\text{mean}=10)$. Using $(U(4), U(5)) = (0.85, 0.15)$, $U(4) = 0.85 > 0.65$ picks the second component ($F_2$). Plugging $U(5) = 0.15$ into $-10\ln(1 - U)$ gives:
 \[
     X = -10\ln(1 - 0.15) = -10\ln(0.85) \approx \mathbf{1.6252\text{ min}}
 \]
 
 \subsection*{(c) Acceptance--Rejection Method}
-Target $f(x) = 3x^2$ on $[0,1]$, proposal $g(x) = 1$ on $[0,1]$.
-\begin{itemize}[noitemsep,topsep=2pt]
-    \item \textbf{Tightest constant $c$:} $c = \max_{x \in [0,1]} \frac{f(x)}{g(x)} = \max_{x \in [0,1]} 3x^2 = \mathbf{3}$ (at $x=1$).
-    \item \textbf{Algorithm:} Draw $U_1, U_2 \stackrel{\text{iid}}{\sim} \text{Uniform}(0,1)$; set $X = U_1$. Accept $X$ if $U_2 \le \frac{f(X)}{c\,g(X)} = X^2$; otherwise reject and repeat.
-    \item \textbf{Expected uniforms per variate:} Acceptance probability is $1/c = 1/3$, so expected trials $= c = 3$. Since each trial uses 2 uniforms ($U_1, U_2$), expected uniforms $= 2c = \mathbf{6}$.
-\end{itemize}
+Here $f(x) = 3x^2$ and $g(x) = 1$ on $[0,1]$. The tightest bounding constant is $c = \max_{x \in [0,1]} \frac{f(x)}{g(x)} = \max_{x \in [0,1]} 3x^2 = \mathbf{3}$ (at $x=1$). To generate a variate, draw $U_1, U_2 \sim \text{Uniform}(0,1)$, set $X = U_1$, and accept $X$ if $U_2 \le \frac{f(X)}{c\,g(X)} = X^2$ (otherwise repeat). Since the acceptance probability is $1/c = 1/3$, it takes $c = 3$ trials on average, and with 2 uniforms per trial that comes out to $2 \times 3 = \mathbf{6}$ uniforms per accepted variate.
 
-\section*{Question 4: Parallel Process Modeling: Petri Nets and Cellular Automata}
+% ==================== Q4 ====================
+\section*{Q4. Petri Nets and Cellular Automata}
 
-\subsection*{(a) Petri Nets \& Mutual Exclusion}
-Formal 5-tuple $PN = (P, T, F, W, M_0)$:
+\subsection*{(a) Petri Net for Mutual Exclusion}
+For two processes A and B sharing one mutex place, the 5-tuple $PN = (P, T, F, W, M_0)$ is:
 \begin{itemize}[noitemsep,topsep=2pt]
     \item $P = \{p_{A,\text{idle}},\, p_{A,\text{crit}},\, p_{B,\text{idle}},\, p_{B,\text{crit}},\, p_{\text{mutex}}\}$, \quad $T = \{t_{A,\text{enter}},\, t_{A,\text{exit}},\, t_{B,\text{enter}},\, t_{B,\text{exit}}\}$
     \item $F = \{(p_{A,\text{idle}}, t_{A,\text{enter}}), (p_{\text{mutex}}, t_{A,\text{enter}}), (t_{A,\text{enter}}, p_{A,\text{crit}}), (p_{A,\text{crit}}, t_{A,\text{exit}}), (t_{A,\text{exit}}, p_{A,\text{idle}}), (t_{A,\text{exit}}, p_{\text{mutex}}),$ \\
@@ -257,25 +190,21 @@ Formal 5-tuple $PN = (P, T, F, W, M_0)$:
     arc/.style={-{Stealth[length=2mm]}, thick, navy!85!black},
     token/.style={circle, fill=red!80!black, inner sep=1.6pt}
 ]
-    % Process A (Left)
     \node[place, label=left:{\footnotesize $p_{A,\text{idle}}$}] (pAi) at (-3.6, 1.4) {};
     \node[token] at (pAi) {};
     \node[trans, label=above:{\footnotesize $t_{A,\text{enter}}$}] (tAe) at (-1.8, 1.4) {};
     \node[place, label=above:{\footnotesize $p_{A,\text{crit}}$}] (pAc) at (-1.8, 0.0) {};
     \node[trans, label=below:{\footnotesize $t_{A,\text{exit}}$}] (tAx) at (-1.8, -1.4) {};
 
-    % Mutex (Center)
     \node[place, label=above:{\footnotesize $p_{\text{mutex}}$}] (pm) at (0, 0.0) {};
     \node[token] at (pm) {};
 
-    % Process B (Right)
     \node[place, label=right:{\footnotesize $p_{B,\text{idle}}$}] (pBi) at (3.6, 1.4) {};
     \node[token] at (pBi) {};
     \node[trans, label=above:{\footnotesize $t_{B,\text{enter}}$}] (tBe) at (1.8, 1.4) {};
     \node[place, label=above:{\footnotesize $p_{B,\text{crit}}$}] (pBc) at (1.8, 0.0) {};
     \node[trans, label=below:{\footnotesize $t_{B,\text{exit}}$}] (tBx) at (1.8, -1.4) {};
 
-    % Arcs Process A
     \draw[arc] (pAi) -- (tAe);
     \draw[arc] (pm) -- (tAe);
     \draw[arc] (tAe) -- (pAc);
@@ -283,7 +212,6 @@ Formal 5-tuple $PN = (P, T, F, W, M_0)$:
     \draw[arc] (tAx) -- (pm);
     \draw[arc] (tAx) -| (pAi);
 
-    % Arcs Process B
     \draw[arc] (pBi) -- (tBe);
     \draw[arc] (pm) -- (tBe);
     \draw[arc] (tBe) -- (pBc);
@@ -293,7 +221,7 @@ Formal 5-tuple $PN = (P, T, F, W, M_0)$:
 \end{tikzpicture}
 \end{center}
 
-Incidence matrix $A$ (rows: $p_{A,\text{idle}}, p_{A,\text{crit}}, p_{B,\text{idle}}, p_{B,\text{crit}}, p_{\text{mutex}}$; cols: $t_{A,\text{enter}}, t_{A,\text{exit}}, t_{B,\text{enter}}, t_{B,\text{exit}}$):
+The incidence matrix $A$ (rows: $p_{A,\text{idle}}, p_{A,\text{crit}}, p_{B,\text{idle}}, p_{B,\text{crit}}, p_{\text{mutex}}$; cols: $t_{A,\text{enter}}, t_{A,\text{exit}}, t_{B,\text{enter}}, t_{B,\text{exit}}$) is:
 \[
 A = \begin{pmatrix}
 -1 &  1 &  0 &  0 \\
@@ -303,17 +231,17 @@ A = \begin{pmatrix}
 -1 &  1 & -1 &  1
 \end{pmatrix}
 \]
-Take place invariant $y^T = [0,\, 1,\, 0,\, 1,\, 1]$. Direct multiplication gives $y^T A = [0,\, 0,\, 0,\, 0] = \mathbf{0}^T$. Hence for any reachable marking $M$:
+Taking $y^T = [0,\, 1,\, 0,\, 1,\, 1]$ gives $y^T A = [0,\, 0,\, 0,\, 0] = \mathbf{0}^T$. So for every reachable marking $M$:
 \[
     M(p_{A,\text{crit}}) + M(p_{B,\text{crit}}) + M(p_{\text{mutex}}) = y^T M_0 = 1
 \]
-Since $M(p) \in \mathbb{Z}_{\ge 0}$, $M(p_{A,\text{crit}})$ and $M(p_{B,\text{crit}})$ can never both be $\ge 1$ simultaneously, proving mutual exclusion.
+Since token counts cannot be negative, $M(p_{A,\text{crit}})$ and $M(p_{B,\text{crit}})$ can never both be $\ge 1$ at the same time. That proves mutual exclusion.
 
-\subsection*{(b) State-Space Explosion}
-For $n$ concurrent processes with $k$ local states each, a DFA requires the Cartesian product of all local states, causing exponential growth $O(k^n)$. A Petri net represents each process locally with its own places and transitions, so the structural size grows linearly $O(n \cdot k)$ while capturing concurrency via token distributions.
+\subsection*{(b) Why Petri Nets Scale Better Than DFAs}
+With $n$ concurrent processes of $k$ states each, a DFA has to build the full Cartesian product of states, which explodes to $O(k^n)$ global states. A Petri net only adds places and transitions locally per process, so its size grows linearly as $O(n \cdot k)$ while tokens track concurrency.
 
-\subsection*{(c) Cellular Automata — Wolfram's Rule 90}
-Rule $s(i, t+1) = s(i-1, t) \oplus s(i+1, t)$ on a 9-cell periodic grid:
+\subsection*{(c) 1-D Cellular Automaton (Rule 90)}
+Using $s(i, t+1) = s(i-1, t) \oplus s(i+1, t)$ on a 9-cell periodic grid:
 \begin{itemize}[noitemsep,topsep=2pt]
     \item $t = 0$: \texttt{[0, 0, 0, 0, 1, 0, 0, 0, 0]}
     \item $t = 1$: \texttt{[0, 0, 0, 1, 0, 1, 0, 0, 0]}
@@ -323,52 +251,39 @@ Rule $s(i, t+1) = s(i-1, t) \oplus s(i+1, t)$ on a 9-cell periodic grid:
 
 \begin{center}
 \begin{tikzpicture}[scale=0.55]
-    % Column headers 0..8
     \foreach \c in {0,...,8} {
         \node[font=\tiny\bfseries] at (\c+0.5, 4.3) {\c};
     }
-    % Row labels t=0..3
     \foreach \r/\lbl in {3/t=0, 2/t=1, 1/t=2, 0/t=3} {
         \node[anchor=east, font=\footnotesize\bfseries] at (-0.2, \r+0.5) {\lbl};
     }
-    % Draw 9x4 grid (white background)
     \draw[step=1cm, gray!70, thin] (0,0) grid (9,4);
-    % Fill 1-cells:
-    % t=0 (y=3): col 4
     \fill[navy] (4,3) rectangle (5,4);
-    % t=1 (y=2): cols 3, 5
     \foreach \c in {3,5} { \fill[navy] (\c,2) rectangle (\c+1,3); }
-    % t=2 (y=1): cols 2, 6
     \foreach \c in {2,6} { \fill[navy] (\c,1) rectangle (\c+1,2); }
-    % t=3 (y=0): cols 1, 3, 5, 7
     \foreach \c in {1,3,5,7} { \fill[navy] (\c,0) rectangle (\c+1,1); }
-    % Re-draw grid lines over fills
     \draw[step=1cm, gray!80, thin] (0,0) grid (9,4);
 \end{tikzpicture}
 \end{center}
 
-\textbf{Double-Buffering:} Synchronous updates require every cell at $t+1$ to depend strictly on neighbors at time $t$. Updating in-place corrupts neighboring reads with already-updated $t+1$ values, so two arrays (\texttt{current} and \texttt{next}) are required.
+Synchronous updates need double-buffering (two arrays) because every cell at $t+1$ must read its neighbors' values at time $t$. If we overwrote the same array in-place, the next cell would read an already-updated $t+1$ neighbor instead of time $t$.
 
-\section*{Question 5: Simulation Experiment Design, PERT Analysis, and Variance Reduction}
+% ==================== Q5 ====================
+\section*{Q5. Experiment Design, PERT, and Variance Reduction}
 
-\subsection*{(a) Run-Length \& Precision}
-Given $n_0 = 40$, $s = \text{Rs.\,}620$, $z_{0.975} = 1.96$, $E = \text{Rs.\,}80$:
+\subsection*{(a) Run-Length and Precision}
+Given $n_0 = 40$, $s = \text{Rs.\,}620$, $z_{0.975} = 1.96$, and $E = \text{Rs.\,}80$:
 \[
     n = \left\lceil \left(\frac{1.96 \times 620}{80}\right)^2 \right\rceil = \lceil 230.7361 \rceil = \mathbf{231\text{ runs}}
 \]
-\textbf{Square-Root Law:} Since $E \propto 1/\sqrt{n}$ ($n \propto 1/E^2$), halving the error $E$ requires quadrupling ($4\times$) the number of runs.
+Because $n \propto 1/E^2$ (equivalently $E \propto 1/\sqrt{n}$), cutting the error margin in half requires $4\times$ as many simulation runs. That is the square-root law.
 
 \subsection*{(b) Terminating vs. Steady-State Simulations}
-Terminating simulations have a well-defined start and stopping event/horizon, whereas steady-state simulations estimate long-run equilibrium behavior $\lim_{t\to\infty} E[Y(t)]$.
-\begin{itemize}[noitemsep,topsep=2pt]
-    \item \textbf{Replication--Deletion:} Runs $R$ independent replications and discards warm-up $l$ from each.
-    \item \textbf{Batch Means:} Runs one long simulation, discards one warm-up $l$, and splits output into $k$ contiguous batches.
-    \item \textbf{Key Trade-off:} Replication--Deletion guarantees independent observations but wastes $R \cdot l$ warm-up data; Batch Means wastes only $l$ data but risks autocorrelation between adjacent batches if batch sizes are too small.
-\end{itemize}
+A terminating simulation has a clear start and end event (like a bank's 9-to-5 shift), while a steady-state simulation estimates long-run behavior as $t \to \infty$. To remove warm-up bias, Replication--Deletion runs $R$ independent replications and drops the first $l$ observations from each, whereas Batch Means runs one long simulation, drops one warm-up $l$, and splits the rest into $k$ batches. The main trade-off is that Replication--Deletion wastes $R \cdot l$ warm-up data, while Batch Means only wastes $l$ data but risks autocorrelation if the batches are too short.
 
-\subsection*{(c) PERT Merge-Event Bias \& Common Random Numbers (CRN)}
-\textbf{Merge-Event Bias:} Classical PERT estimates expected project completion by taking the maximum of expected path lengths, $\max_j E[P_j]$. By Jensen's inequality for the convex $\max$ operator, $E[\max_j P_j] \ge \max_j E[P_j]$, so classical PERT systematically underestimates completion time when parallel paths merge. Monte Carlo simulation samples all activity durations jointly each trial and takes the maximum per run, eliminating this bias.
+\subsection*{(c) PERT Merge-Event Bias and Synchronised CRN}
+Classical PERT takes the maximum of expected path durations, $\max_j E[P_j]$, instead of $E[\max_j P_j]$. By Jensen's inequality for $\max$, $E[\max_j P_j] \ge \max_j E[P_j]$, so PERT underestimates completion time whenever parallel paths merge. Monte Carlo avoids this by sampling all activity durations in every run and taking the actual maximum each time.
 
-\textbf{Synchronised CRN:} CRN induces positive correlation $\text{Cov}(X^{(1)}, X^{(2)}) > 0$ to shrink $\text{Var}(X^{(1)} - X^{(2)})$. Without dedicated, synchronised streams (e.g., separate streams for demand and lead time), one $(s,S)$ policy ordering more often consumes extra lead-time random numbers, desynchronising the stream and destroying the variance reduction.
+When comparing two $(s,S)$ inventory policies, CRN reduces variance of the difference by inducing $\text{Cov}(X^{(1)}, X^{(2)}) > 0$. If both policies share one unsorted RNG stream, one policy ordering more often will consume extra lead-time random numbers and shift the stream out of sync. Using separate, dedicated streams for demand and lead time keeps both policies facing the exact same random events.
 
 \end{document}
