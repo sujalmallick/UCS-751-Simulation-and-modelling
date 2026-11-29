@@ -1,0 +1,355 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,automata,shapes.geometric}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{softblue}{HTML}{EBF4FF}
+\titleformat{\section}{\large\bfseries\color{navy}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{navy}}{}{0em}{}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{UCS751: Simulation \& Modelling — Assignment 2}
+\lhead{Sujal Mallick (102303266)}
+\cfoot{\thepage}
+
+\begin{document}
+
+% ==================== FRONT PAGE (from REPORT_LAB6_102303266.docx) ====================
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[navy, line width=1.8pt]
+            ([xshift=1.1cm, yshift=-1.1cm]current page.north west)
+            rectangle
+            ([xshift=-1.1cm, yshift=1.1cm]current page.south east);
+        \draw[navy, line width=0.6pt]
+            ([xshift=1.25cm, yshift=-1.25cm]current page.north west)
+            rectangle
+            ([xshift=-1.25cm, yshift=1.25cm]current page.south east);
+    \end{tikzpicture}
+    \centering
+    \vspace*{1.4cm}
+    {\Huge \textbf{\color{navy} UCS751}} \\[0.4cm]
+    {\LARGE \textbf{\color{navy} SIMULATION \& MODELLING}} \\[1.5cm]
+
+    \includegraphics[width=0.36\textwidth]{logo.jpg} \\[1.8cm]
+
+    {\LARGE \textbf{\color{navy} ASSIGNMENT 2}} \\[2.2cm]
+
+    {\large
+        \textbf{Submitted by:} Sujal Mallick (102303266) \\[0.3cm]
+        B.E Computer Engineering (3rd Year) \\[0.7cm]
+        \textbf{Submitted to:} Prashant Singh Rana
+    }
+
+    \vfill
+\end{titlepage}
+\setcounter{page}{1}
+
+% ==================== QUESTION 1 ====================
+\section*{Question 1: Simulation of an $(M, N)$ Periodic Review Inventory System}
+
+\subsection*{(a) Complete 12-Day Simulation Table}
+Parameters: $M = 12$ units, $N = 4$ days (reviews at end of Day 4, 8, 12). Initial inventory $= 12$, no pending orders. Unmet demand is lost sales. An order placed at end of day $d$ with lead time $L$ arrives at beginning of day $d + L + 1$: Day 4 ($L=1$) arrives Day 6; Day 8 ($L=2$) arrives Day 11; Day 12 ($L=0$) arrives Day 13.
+
+\begin{center}
+\small
+\begin{tabular}{ccccccc}
+\toprule
+\textbf{Day} & \textbf{Order Rec.} & \textbf{Beg. Inv.} & \textbf{Demand} & \textbf{End Inv.} & \textbf{Shortage} & \textbf{Order Placed (Qty, $L$)} \\
+\midrule
+1 & 0 & 12 & 4 & 8 & 0 & --- \\
+2 & 0 & 8 & 2 & 6 & 0 & --- \\
+3 & 0 & 6 & 3 & 3 & 0 & --- \\
+\textbf{4} & 0 & 3 & 2 & 1 & 0 & \textbf{Qty = 11, $L = 1$} (Day 6) \\
+5 & 0 & 1 & 3 & 0 & 2 & --- \\
+6 & 11 & 11 & 4 & 7 & 0 & --- \\
+7 & 0 & 7 & 1 & 6 & 0 & --- \\
+\textbf{8} & 0 & 6 & 2 & 4 & 0 & \textbf{Qty = 8, $L = 2$} (Day 11) \\
+9 & 0 & 4 & 5 & 0 & 1 & --- \\
+10 & 0 & 0 & 3 & 0 & 3 & --- \\
+11 & 8 & 8 & 2 & 6 & 0 & --- \\
+\textbf{12} & 0 & 6 & 1 & 5 & 0 & \textbf{Qty = 7, $L = 0$} (Day 13) \\
+\midrule
+\textbf{Total} & \textbf{19} & --- & \textbf{32} & \textbf{46} & \textbf{6} & \textbf{3 orders} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[xscale=0.85, yscale=0.28]
+    \draw[->] (0.5,0) -- (12.8,0) node[right, font=\footnotesize] {Day};
+    \draw[->] (0.5,0) -- (0.5,13) node[above, font=\footnotesize] {Ending Inv.};
+    \foreach \d in {1,...,12} {
+        \draw (\d, 0) -- (\d, -0.4) node[below, font=\tiny] {\d};
+    }
+    \foreach \y in {0,4,8,12} {
+        \draw (0.5,\y) -- (0.35,\y) node[left, font=\tiny] {\y};
+    }
+    \draw[dashed, gray!50] (0.5,12) -- (12.5,12) node[right, font=\tiny] {$M=12$};
+    \draw[navy, very thick] (1,8) -- (2,6) -- (3,3) -- (4,1) -- (5,0) -- (6,7) -- (7,6) -- (8,4) -- (9,0) -- (10,0) -- (11,6) -- (12,5);
+    \foreach \d/\v in {1/8, 2/6, 3/3, 4/1, 5/0, 6/7, 7/6, 8/4, 9/0, 10/0, 11/6, 12/5} {
+        \fill[accent] (\d,\v) circle (2.5pt) node[above, font=\tiny] {\v};
+    }
+    % Replenishment & shortage annotations
+    \draw[-{Stealth[length=1.8mm]}, green!50!black, thick] (6,11.5) -- (6,7.6);
+    \node[green!50!black, font=\tiny, above] at (6,11.5) {$+11$ rec.};
+    \draw[-{Stealth[length=1.8mm]}, green!50!black, thick] (11,10.5) -- (11,6.6);
+    \node[green!50!black, font=\tiny, above] at (11,10.5) {$+8$ rec.};
+    \node[red!80!black, font=\tiny, below] at (5,-1.5) {Shortage: 2};
+    \node[red!80!black, font=\tiny, below] at (9.5,-1.5) {Shortages: 1, 3};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{(b) Performance Metrics \& 12-Day Inventory Cost}
+\begin{enumerate}[noitemsep,topsep=2pt]
+    \item \textbf{Average Ending Inventory per Day:} $\frac{46}{12} \approx \mathbf{3.8333\text{ units/day}}$.
+    \item \textbf{Service Level:} Total demand $= 32$, Lost sales $= 6$, Satisfied $= 26 \implies \frac{26}{32} = \mathbf{0.8125}$ ($81.25\%$).
+    \item \textbf{Total 12-Day Cost:}
+    \begin{itemize}[noitemsep,topsep=1pt]
+        \item Ordering cost: $3 \times \text{Rs.\,}120 = \text{Rs.\,}360$
+        \item Holding cost: $46 \times \text{Rs.\,}3 = \text{Rs.\,}138$
+        \item Shortage cost: $6 \times \text{Rs.\,}25 = \text{Rs.\,}150$
+        \item \textbf{Total Cost:} $360 + 138 + 150 = \mathbf{\text{Rs.\,}648}$
+    \end{itemize}
+\end{enumerate}
+
+\subsection*{(c) Disadvantages vs. Inherent Limitations of Simulation}
+\textbf{Disadvantages} are practical drawbacks (model development cost, computation time, need for statistical expertise). \textbf{Inherent limitations} are fundamental methodological boundaries: simulation is descriptive rather than prescriptive (it evaluates ``what-if'' scenarios rather than finding a guaranteed global optimum), yields statistical estimates subject to sampling error rather than exact closed-form answers, and cannot reveal behaviors omitted from its input assumptions.
+
+\section*{Question 2: Statistical Testing of Pseudo-Random Number Generators}
+Sequence ($N = 20$): \texttt{0.32, 0.58, 0.74, 0.89, 0.45, 0.61, 0.23, 0.14, 0.67, 0.82, 0.91, 0.50, 0.38, 0.71, 0.85, 0.42, 0.19, 0.63, 0.77, 0.28}.
+
+\subsection*{(a) Chi-Square Uniformity Test ($\alpha = 0.05$, $n = 4$)}
+$H_0$: Numbers are $\text{Uniform}(0,1)$; $H_1$: Not $\text{Uniform}(0,1)$. Expected count $E_i = 20/4 = 5$.
+
+\begin{center}
+\begin{minipage}{0.52\textwidth}
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Sub-interval} & \textbf{$O_i$} & \textbf{$E_i$} & $(O_i - E_i)^2 / E_i$ \\
+\midrule
+$[0.00, 0.25)$ & 3 & 5 & 0.80 \\
+$[0.25, 0.50)$ & 5 & 5 & 0.00 \\
+$[0.50, 0.75)$ & 7 & 5 & 0.80 \\
+$[0.75, 1.00]$ & 5 & 5 & 0.00 \\
+\midrule
+\textbf{Total} & \textbf{20} & \textbf{20} & $\boldsymbol{\chi_0^2 = 1.60}$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[xscale=1.0, yscale=0.35]
+    \draw[->] (0,0) -- (4.4,0);
+    \draw[->] (0,0) -- (0,8.2) node[above, font=\tiny] {Count};
+    \foreach \x/\h/\lbl in {0.5/3/{[0,.25)}, 1.5/5/{[.25,.5)}, 2.5/7/{[.5,.75)}, 3.5/5/{[.75,1]}} {
+        \filldraw[fill=softblue, draw=navy, thick] (\x-0.32, 0) rectangle (\x+0.32, \h);
+        \node[above, font=\tiny\bfseries] at (\x, \h) {\h};
+        \node[below, font=\tiny] at (\x, 0) {\lbl};
+    }
+    \draw[red!80!black, thick, dashed] (0,5) -- (4.2,5) node[right, font=\tiny] {$E_i=5$};
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+Since $\chi_0^2 = 1.60 < \chi^2(0.05, 3) = 7.815$, we \textbf{fail to reject $H_0$}.
+
+\subsection*{(b) Runs Up and Down Independence Test ($\alpha = 0.05$)}
+$H_0$: Sequence is independent. The 19 pairwise difference signs are:
+\texttt{+ + + - + - - + + + - - + + - - + + -}
+Total runs $a = \mathbf{10}$. Under $H_0$:
+\[
+    \mu_a = \frac{2N - 1}{3} = \frac{39}{3} = 13, \qquad \sigma_a^2 = \frac{16N - 29}{90} = \frac{291}{90} \approx 3.2333 \implies \sigma_a \approx 1.7981
+\]
+\[
+    Z_0 = \frac{a - \mu_a}{\sigma_a} = \frac{10 - 13}{1.7981} \approx \mathbf{-1.6684}
+\]
+Since $|Z_0| = 1.6684 < z(0.025) = 1.96$, we \textbf{fail to reject $H_0$}.
+
+\subsection*{(c) Limitations of Empirical Testing \& Mersenne Twister}
+Failing to reject $H_0$ never proves true randomness: a deterministic PRNG is completely predictable given its seed, and these tests only inspect 1D marginals and adjacent sign runs, missing higher-dimensional lattice defects. \textbf{Advantage of MT19937:} It provides a massive period of $2^{19937} - 1$ and $623$-dimensional equidistribution, avoiding the low-dimensional hyperplane defects of classical LCGs.
+
+\section*{Question 3: Special and Transformation Methods for Non-Uniform Variates}
+Given stream: $U = \{0.25, 0.60, 0.45, 0.72, 0.90, 0.55\}$.
+
+\subsection*{(a) Box--Muller Normal Generation}
+Using $U(1) = 0.25$ and $U(2) = 0.60$:
+\[
+    Z_1 = \sqrt{-2\ln(0.25)}\cos(2\pi \cdot 0.60) \approx \mathbf{-1.3471}, \qquad Z_2 = \sqrt{-2\ln(0.25)}\sin(2\pi \cdot 0.60) \approx \mathbf{-0.9787}
+\]
+Scaling to $N(\mu = 50, \sigma^2 = 64)$ ($\sigma = 8$):
+\[
+    X_1 = 50 + 8(-1.3471) \approx \mathbf{39.2232}, \qquad X_2 = 50 + 8(-0.9787) \approx \mathbf{42.1702}
+\]
+
+\subsection*{(b) Poisson Variate Generation ($\alpha = 1.5$, $e^{-1.5} \approx 0.2231$)}
+Starting from $U(3)$:
+\begin{itemize}[noitemsep,topsep=2pt]
+    \item $n=0$: $P = 0.4500 \ge 0.2231 \implies n=1$
+    \item $n=1$: $P = 0.4500 \times 0.72 = 0.3240 \ge 0.2231 \implies n=2$
+    \item $n=2$: $P = 0.3240 \times 0.90 = 0.2916 \ge 0.2231 \implies n=3$
+    \item $n=3$: $P = 0.2916 \times 0.55 = 0.1604 < 0.2231 \implies \text{stop.}$
+\end{itemize}
+Generated Poisson variate: $\mathbf{N = 3\text{ arrivals}}$.
+
+\subsection*{(c) Weibull Inverse Transform \& Erlang-$k$ Single-Logarithm Convolution}
+\textbf{Weibull:} $F(x) = 1 - \exp[-(x/\alpha)^\beta] = U \implies \mathbf{X = \alpha[-\ln(1 - U)]^{1/\beta}}$.
+
+\textbf{Erlang-$k$:} Summing $k$ independent $\text{Exp}(\lambda)$ variates gives $X = \sum_{i=1}^k \left(-\frac{1}{\lambda}\ln U_i\right) = \mathbf{-\frac{1}{\lambda}\ln\!\left(\prod_{i=1}^k U_i\right)}$, requiring only one logarithm.
+
+\section*{Question 4: Finite Automata, Petri Net Reachability, and Cellular Traffic Modeling}
+
+\subsection*{(a) Finite Automata (Moore Machine) for Parking Ticket Machine}
+$M = (Q, \Sigma, \delta, q_0, F, \Lambda)$ with $Q = \{q_0, q_5, q_{10}, q_{15}, q_{20}, q_{25}\}$, $\Sigma = \{5, 10\}$, $F = \{q_{20}, q_{25}\}$:
+\begin{center}
+\small
+\begin{tabular}{cccl}
+\toprule
+\textbf{Current State} & \textbf{Input = Rs.\,5} & \textbf{Input = Rs.\,10} & \textbf{Moore Output (Pass, Change)} \\
+\midrule
+$q_0$ (Rs.\,0) & $q_5$ & $q_{10}$ & (No Pass, Rs.\,0) \\
+$q_5$ (Rs.\,5) & $q_{10}$ & $q_{15}$ & (No Pass, Rs.\,0) \\
+$q_{10}$ (Rs.\,10) & $q_{15}$ & $q_{20}$ & (No Pass, Rs.\,0) \\
+$q_{15}$ (Rs.\,15) & $q_{20}$ & $q_{25}$ & (No Pass, Rs.\,0) \\
+$q_{20}$ (Rs.\,20) & $q_5$ (next txn) & $q_{10}$ (next txn) & \textbf{(Dispense Pass, Rs.\,0)} \\
+$q_{25}$ (Rs.\,25) & $q_5$ (next txn) & $q_{10}$ (next txn) & \textbf{(Dispense Pass, Rs.\,5 change)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[
+    ->, >=Stealth, shorten >=1pt, auto, node distance=2.1cm,
+    state/.style={circle, draw=navy, thick, fill=softblue, minimum size=11mm, align=center, font=\tiny}
+]
+    \node[state, initial, initial text={Start}] (q0) {$q_0$\\{\scriptsize No, 0}};
+    \node[state] (q5) [right of=q0] {$q_5$\\{\scriptsize No, 0}};
+    \node[state] (q10) [right of=q5] {$q_{10}$\\{\scriptsize No, 0}};
+    \node[state] (q15) [right of=q10] {$q_{15}$\\{\scriptsize No, 0}};
+    \node[state, accepting] (q20) [right of=q15] {$q_{20}$\\{\scriptsize Pass, 0}};
+    \node[state, accepting] (q25) [below=1.1cm of q15] {$q_{25}$\\{\scriptsize Pass, 5}};
+
+    \path
+        (q0) edge node[above, font=\tiny] {5} (q5)
+        (q0) edge[bend left=38] node[above, font=\tiny] {10} (q10)
+        (q5) edge node[above, font=\tiny] {5} (q10)
+        (q5) edge[bend left=38] node[above, font=\tiny] {10} (q15)
+        (q10) edge node[above, font=\tiny] {5} (q15)
+        (q10) edge[bend left=38] node[above, font=\tiny] {10} (q20)
+        (q15) edge node[above, font=\tiny] {5} (q20)
+        (q15) edge node[right, font=\tiny] {10} (q25);
+\end{tikzpicture}
+\end{center}
+\noindent\textit{\footnotesize Note: From accepting states $q_{20}$ and $q_{25}$, inserting 5 or 10 begins the next transaction at $q_5$ or $q_{10}$ respectively.}
+
+\subsection*{(b) Petri Net Behavioural Properties \& Concurrency vs. Conflict}
+\begin{enumerate}[noitemsep,topsep=2pt]
+    \item \textbf{$k$-Boundedness \& Safeness:} A net is $k$-bounded if $M(p) \le k$ for every place $p$ and reachable marking $M$; it is \textbf{safe} if $k = 1$.
+    \item \textbf{Liveness:} Every transition $t$ can always eventually be fired again from any reachable marking $M$.
+    \item \textbf{Deadlock:} A reachable marking $M$ in which no transition is enabled.
+    \item \textbf{Concurrency vs. Conflict:} Concurrent transitions have disjoint input places (firing one does not disable the other); conflicting transitions share an input place with insufficient tokens (firing one disables the other).
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[
+    place/.style={circle, draw=navy, thick, minimum size=6.5mm, fill=softblue, font=\tiny},
+    trans/.style={rectangle, draw=navy, fill=navy, minimum width=1.8mm, minimum height=6mm},
+    arc/.style={-{Stealth[length=1.6mm]}, thick, navy!85!black},
+    token/.style={circle, fill=red!80!black, inner sep=1.4pt}
+]
+    % Concurrency (Left)
+    \node[font=\footnotesize\bfseries, navy] at (-3.2, 1.4) {Concurrency};
+    \node[place, label=left:{\tiny $p_1$}] (cp1) at (-4.0, 0.6) {}; \node[token] at (cp1) {};
+    \node[place, label=left:{\tiny $p_2$}] (cp2) at (-4.0, -0.4) {}; \node[token] at (cp2) {};
+    \node[trans, label=right:{\tiny $t_1$}] (ct1) at (-2.4, 0.6) {};
+    \node[trans, label=right:{\tiny $t_2$}] (ct2) at (-2.4, -0.4) {};
+    \draw[arc] (cp1) -- (ct1);
+    \draw[arc] (cp2) -- (ct2);
+
+    % Conflict (Right)
+    \node[font=\footnotesize\bfseries, navy] at (2.8, 1.4) {Conflict};
+    \node[place, label=left:{\tiny $p$}] (kp) at (1.8, 0.1) {}; \node[token] at (kp) {};
+    \node[trans, label=right:{\tiny $t_1$}] (kt1) at (3.5, 0.6) {};
+    \node[trans, label=right:{\tiny $t_2$}] (kt2) at (3.5, -0.4) {};
+    \draw[arc] (kp) -- (kt1);
+    \draw[arc] (kp) -- (kt2);
+\end{tikzpicture}
+\end{center}
+
+\subsection*{(c) Nagel--Schreckenberg Traffic Cellular Automaton}
+$L = 12$ cells ($0\dots 11$, periodic), $v_{\max} = 4$, $p = 0.25$. Initial: $(x_1, v_1) = (1, 3)$, $(x_2, v_2) = (5, 2)$, $(x_3, v_3) = (9, 4)$.
+\begin{enumerate}[noitemsep,topsep=2pt]
+    \item \textbf{Acceleration:} $v = [4, 3, 4]$.
+    \item \textbf{Braking:} Gaps $d = [3, 3, 3] \implies v = [\min(4,3), \min(3,3), \min(4,3)] = [3, 3, 3]$.
+    \item \textbf{Randomisation:} Only Vehicle 2 dawdles $\implies v = [3, 2, 3]$.
+    \item \textbf{Motion:} $x_{\text{next}} = [(1+3)\bmod 12,\; (5+2)\bmod 12,\; (9+3)\bmod 12] = \mathbf{[4, 7, 0]}$ with speeds $\mathbf{[3, 2, 3]}$.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.65]
+    % Track t
+    \node[anchor=east, font=\footnotesize\bfseries] at (-0.2, 1.5) {$t$};
+    \draw[step=1cm, gray!70, thin] (0,1) grid (12,2);
+    \foreach \c in {0,...,11} { \node[font=\tiny] at (\c+0.5, 2.3) {\c}; }
+    \filldraw[fill=softblue, draw=navy, thick] (1.1,1.1) rectangle (1.9,1.9) node[midway, font=\tiny\bfseries] {$V_1$:3};
+    \filldraw[fill=softblue, draw=navy, thick] (5.1,1.1) rectangle (5.9,1.9) node[midway, font=\tiny\bfseries] {$V_2$:2};
+    \filldraw[fill=softblue, draw=navy, thick] (9.1,1.1) rectangle (9.9,1.9) node[midway, font=\tiny\bfseries] {$V_3$:4};
+
+    % Track t+1
+    \node[anchor=east, font=\footnotesize\bfseries] at (-0.2, -0.5) {$t+1$};
+    \draw[step=1cm, gray!70, thin] (0,-1) grid (12,0);
+    \filldraw[fill=blue!20, draw=navy, thick] (4.1,-0.9) rectangle (4.9,-0.1) node[midway, font=\tiny\bfseries] {$V_1$:3};
+    \filldraw[fill=blue!20, draw=navy, thick] (7.1,-0.9) rectangle (7.9,-0.1) node[midway, font=\tiny\bfseries] {$V_2$:2};
+    \filldraw[fill=blue!20, draw=navy, thick] (0.1,-0.9) rectangle (0.9,-0.1) node[midway, font=\tiny\bfseries] {$V_3$:3};
+
+    % Motion arrows
+    \draw[-{Stealth[length=1.6mm]}, accent, thick] (1.5, 1.0) -- (4.5, 0.0);
+    \draw[-{Stealth[length=1.6mm]}, red!75!black, thick] (5.5, 1.0) -- (7.5, 0.0);
+    \draw[-{Stealth[length=1.6mm]}, accent, thick, dashed] (9.5, 1.0) .. controls (11.5, 0.4) and (1.5, 0.6) .. (0.5, 0.0);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Why Randomisation Matters:} Random dawdling introduces realistic speed fluctuations; at sufficient density, a single random slowdown forces trailing vehicles to brake harder, creating backward-propagating \textbf{phantom traffic jams} without any bottleneck.
+
+\section*{Question 5: Batch Means Analysis, Variance Reduction, and Simulator V\&V}
+
+\subsection*{(a) Batch Means Confidence Interval}
+Batch means ($k = 8$): $\{3.1, 2.7, 3.4, 2.9, 3.6, 2.8, 3.2, 3.1\}$.
+\[
+    \bar{\bar{X}} = \frac{24.8}{8} = \mathbf{3.1000}, \qquad s^2 = \frac{0.64}{7} \approx 0.091429 \implies s \approx \mathbf{0.3024}
+\]
+With $t(7, 0.975) = 2.365$:
+\[
+    \text{CI}_{95\%} = 3.1000 \pm 2.365 \cdot \frac{0.3024}{\sqrt{8}} = 3.1000 \pm 0.2528 = \mathbf{[2.8472,\; 3.3528]\text{ minutes}}
+\]
+
+\subsection*{(b) Antithetic Variates (AV) Variance Proof}
+With $\text{Var}(X^{(1)}) = \text{Var}(X^{(2)}) = \sigma^2$ and $\text{Cov}(X^{(1)}, X^{(2)}) = \rho\sigma^2$:
+\[
+    \text{Var}\!\left(\frac{X^{(1)} + X^{(2)}}{2}\right) = \frac{1}{4}\left[\text{Var}(X^{(1)}) + \text{Var}(X^{(2)}) + 2\text{Cov}(X^{(1)}, X^{(2)})\right] = \frac{\sigma^2 + \sigma^2 + 2\rho\sigma^2}{4} = \mathbf{\frac{\sigma^2}{2}(1 + \rho)}
+\]
+AV is guaranteed to reduce variance ($\rho \le 0$) when the simulation response function is \textbf{monotonic} in each uniform input $U_i$.
+
+\subsection*{(c) Verification vs. Validation}
+\begin{itemize}[noitemsep,topsep=2pt]
+    \item \textbf{Verification} (``building the model right''): Ensuring code matches the conceptual specification. \textit{Techniques:} (1) Unit testing \& code walkthroughs; (2) Event-trace debugging / degenerate-case checks.
+    \item \textbf{Validation} (``building the right model''): Ensuring the model accurately represents the real system. \textit{Techniques:} (1) Statistical comparison against historical real-world data; (2) Face validity \& sensitivity analysis.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,29 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Python
+__pycache__/
+*.py[cod]
+*.venv/
+.venv/
+
+# Secrets & environment
+.env
+.env.*
+*.pem
+*.key
+
+# Reference template from another course
+REPORT_LAB6_102303266.docx
+
+# OS files
+.DS_Store
+Thumbs.db
