@@ -3,7 +3,7 @@
 - **Name:** Sujal Mallick
 - **Roll Number:** 102303266
 - **Branch:** B.E Computer Engineering (4th Year)
-- **Submitted to:** Prashant Singh Rana
+- **Submitted to:** Dr. Prashant Singh Rana
 
 ## Contents
 - [Assignment 1](./Assignment-1) — [Assignment-1-Solution.pdf](./Assignment-1/Assignment-1-Solution.pdf)
